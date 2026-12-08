@@ -115,7 +115,7 @@ tools/
 
 | 文件 | 大小 | 放到 | 怎么拿 |
 |---|---|---|---|
-| `ggml-base.bin` | ~142 MB | `models/ggml-base.bin` | whisper.cpp 官方脚本：`.\models\download-ggml-model.cmd base`（在 `third_party/whisper.cpp` 里执行）；或直接下 [ggml-base.bin](https://huggingface.co/ggerganov/whisper.cpp/tree/main) |
+| `ggml-base.bin` | ~142 MB | `models/ggml-base.bin` | whisper.cpp 官方脚本：先进 `third_party/whisper.cpp`，执行 `.\models\download-ggml-model.cmd base ..\..\models`（**第 2 个参数一定要写**，否则默认下到 `third_party/whisper.cpp/models/`，程序找不到）；脚本走 BITS 下载、超时/代理环境下可能失败，那就直接下 [ggml-base.bin](https://huggingface.co/ggerganov/whisper.cpp/tree/main) 放到仓库根 `models/` |
 | `ecdict.db` | ~84 MB | `data/ecdict.db` | 见下面「自己造 ecdict.db」 |
 
 ### 自己造 ecdict.db
@@ -167,7 +167,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=D:/Q
 cmake --build build
 ```
 
-产物：`build/VoiceTranslate.exe`（POST_BUILD 会把 `models/`、`data/` 拷到 exe 旁边）。
+产物：`build/VoiceTranslate.exe`（POST_BUILD 会把 `models/`、`data/` 拷到 exe 旁边；`models/` 不存在时跳过、构建照常成功，只是没有语音功能）。
 
 用 MinGW 的话换成 `-DCMAKE_PREFIX_PATH=D:/Qt/6.8.3/mingw_64 -G "MinGW Makefiles"` 即可，代码里没有 MSVC 专属语法（`/utf-8` 只在 MSVC 分支加）。
 

@@ -94,9 +94,15 @@ if(MSVC)
 endif()
 
 # copy model and dictionary data next to the executable at build time
+# models/ 里只有下载来的大模型、且被 .gitignore 排除，干净克隆里可能没有该目录，
+# 不存在就跳过拷贝（仅语音功能不可用），不要让 POST_BUILD 失败把整个构建打断。
+if(EXISTS "${CMAKE_SOURCE_DIR}/models")
+    add_custom_command(TARGET VoiceTranslate POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_SOURCE_DIR}/models" "$<TARGET_FILE_DIR:VoiceTranslate>/models"
+    )
+endif()
 add_custom_command(TARGET VoiceTranslate POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_SOURCE_DIR}/models" "$<TARGET_FILE_DIR:VoiceTranslate>/models"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_SOURCE_DIR}/data" "$<TARGET_FILE_DIR:VoiceTranslate>/data"
 )
