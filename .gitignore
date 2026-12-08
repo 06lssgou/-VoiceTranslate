@@ -1,0 +1,51 @@
+# ---- build output ----
+build/
+out/
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.exe
+
+# ---- heavy assets that must be downloaded, not committed ----
+# 语音模型（142 MB）：models/ggml-base.bin，见 README「准备资源」
+/models/*.bin
+/models/*.gguf
+# 离线词典（84 MB）：data/ecdict.db
+/data/ecdict.db
+/data/*.sqlite
+# 打包与分发产物
+/pack/
+/tools/*.zip
+/tools/*.sqlite
+/VoiceTranslate-src-*.zip
+
+# ---- 本地杂物 ----
+debug.log
+*.log
+.vs/
+.vscode/
+.idea/
+*.user
+*.user.*
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+.ninja_deps
+.ninja_log
+*.sln
+*.vcxproj*
+
+# ---- 根目录散落的临时截图 ----
+/shot*.png
+# shots/ 里绝大部分是调试截图，只保留 README 用的六张
+/shots/*
+!/shots/readme/
+!/shots/readme/*
+
+
+# ---- 本地调试脚本与 NSIS 便携包（不进仓库） ----
+/tools/*.ps1
+/tools/nsis/
+/tools/nsis-setup.exe
