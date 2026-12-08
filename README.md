@@ -5,7 +5,7 @@
 > 2. **C++17 + Qt 6 写的**，语音识别用 whisper.cpp 本地跑，不用联网；发音用系统 SAPI；翻译走 MyMemory 免费接口。
 > 3. 词典是**离线 SQLite**（ECDICT 数据），断网也能查词、背单词、做测验、听写。
 > 4. 仓库里**不含**两个大文件：语音模型（142 MB）和词典库（84 MB），跑起来要按下面「准备资源」自己下。
-> 5. 构建：Visual Studio 2022 + Qt 6.8.3(msvc2022_64) + CMake/Ninja，两条命令。
+> 5. 构建：Visual Studio 2022+ + Qt 6.8.3(msvc2022_64) + CMake/Ninja，一条命令 `build.bat <你的 Qt 目录>`。
 
 ![翻译页](shots/readme/01-translate.png)
 
@@ -135,20 +135,35 @@ CREATE INDEX idx_word_nocase ON stardict(word COLLATE NOCASE);
 
 CSV 列序与表一致（ECDICT 原版 `stardict.csv` 就是 `word,phonetic,definition,translation,pos,collins,oxford,tag,bnc,frq,exchange,detail,audio`），导入时用 `.import` 的列映射把用到的几列对上即可；最省事的做法是在 Python 里用 `sqlite3` + `csv` 逐行写，字段直接按上表 8 列。
 
+> 注意 `tools/ecdict.sqlite`（126 MB）是 ECDICT **上游较新的库**，表结构是 `entries` / `focus_word_list_*` 那一套，**不是**本程序用的 8 列 `stardict`。别直接改名当 `data/ecdict.db` 用，要按上面的表结构转换一次。
+
 **没有词典库也能跑**：翻译页照常（走在线接口），只是背单词/测验/听写没有词表。
 
-> `data/examples.tsv`（约 2,200 条例句，word→句子→译文）**已经提交在仓库里**，不用额外下。
+> `data/examples.tsv`（2,197 条例句，`单词<TAB>句子<TAB>译文`）**已经提交在仓库里**，不用额外下。
 
 ## 构建
 
-环境：Windows 10/11 x64、Visual Studio 2022（含 C++ 工具链）、Qt 6.8.3 msvc2022_64、CMake ≥ 3.20、Ninja。
+环境：Windows 10/11 x64、Visual Studio 2022 或更新（含 C++ 工具链）、Qt 6.8.3 msvc2022_64、CMake ≥ 3.20、Ninja。
 
-**改路径**：把 `-DCMAKE_PREFIX_PATH` 换成你自己的 Qt 目录。下面这条就是仓库里 `build.bat`：
+**一条命令**（用仓库里的 `build.bat`，参数是你的 Qt 目录）：
+
+```bat
+build.bat D:/Qt/6.8.3/msvc2022_64
+```
+
+`build.bat` 自己做的事：
+
+1. 用 `vswhere` 自动找本机最新一个带 C++ 工具链的 Visual Studio（VS 2022 / 2025 / 更高版本都行），调 `vcvars64.bat`，不用手改路径；
+2. Qt 目录按 **参数 1 → 环境变量 `QTDIR` → 默认 `D:/Qt/6.8.3/msvc2022_64`** 的顺序取，找不到会直接报错并提示用法；
+3. 把 VS 自带的 `ninja.exe` 补进 PATH（`vcvars64` 可能截断 PATH，见下面「踩过的坑」第 1 条），然后 configure + build。
+
+不传参数、也没设 `QTDIR` 时，会试默认的 `D:/Qt/6.8.3/msvc2022_64`；你的 Qt 装别处就得显式给。
+
+手写命令（等价）：
 
 ```bat
 call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release ^
-      -DCMAKE_PREFIX_PATH=D:/Qt/6.8.3/msvc2022_64
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=D:/Qt/6.8.3/msvc2022_64
 cmake --build build
 ```
 
